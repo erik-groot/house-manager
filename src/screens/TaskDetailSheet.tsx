@@ -6,6 +6,7 @@ import { Sheet } from '../components/Sheet.tsx';
 import { IconTile } from '../components/Icon.tsx';
 import { Avatar, FreshBar } from '../components/ui.tsx';
 import { freshWord } from '../lib/derive.ts';
+import { usePersonView } from '../lib/personView.ts';
 import { loadHistory, snoozeTask, undoCompletion, updateCompletion, useMergedCompletions } from '../lib/store.ts';
 import { toast } from '../components/Toast.tsx';
 import { addDays, diffDays } from '../../shared/dates.ts';
@@ -23,6 +24,7 @@ export function TaskDetailSheet({ taskId, onClose }: { taskId: string | null; on
   const [who, setWho] = useState<string | null>(me);
   const [when, setWhen] = useState(0); // dagen geleden
   const [openRow, setOpenRow] = useState<string | null>(null);
+  const [personView] = usePersonView();
 
   useEffect(() => {
     if (taskId) {
@@ -232,12 +234,17 @@ export function TaskDetailSheet({ taskId, onClose }: { taskId: string | null; on
             </div>
             <div className="l">gemiddeld tussen twee keer</div>
           </div>
-          {insight.top?.m && (
+          {personView && insight.top?.m ? (
             <div className="card stat-tile">
               <div className="v row" style={{ fontSize: 24, gap: 8 }}>
                 <Avatar member={insight.top.m} size={28} /> {insight.top.n}×
               </div>
               <div className="l">meestal door {insight.top.m.name}</div>
+            </div>
+          ) : (
+            <div className="card stat-tile">
+              <div className="v" style={{ fontSize: 24 }}>{doneOnly.length}×</div>
+              <div className="l">gedaan{d.members.length > 1 ? ' samen' : ''}</div>
             </div>
           )}
         </div>

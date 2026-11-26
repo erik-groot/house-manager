@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight, CircleAlert } from 'lucide-react';
 import { useApp } from '../lib/ctx.ts';
 import { loadHistory, useStore } from '../lib/store.ts';
 import { LargeHeader, Avatar } from '../components/ui.tsx';
+import { PersonToggle } from '../components/PersonToggle.tsx';
+import { usePersonView } from '../lib/personView.ts';
 import { IconTile } from '../components/Icon.tsx';
 import { addDays, daysInMonth, fromParts, mondayOf, parts, type DateStr } from '../../shared/dates.ts';
 import { longDate, monthTitle, relativeDay, timeOfDay, WEEKDAYS_SHORT } from '../../shared/describe.ts';
@@ -22,6 +24,8 @@ export function AgendaScreen() {
   const [month, setMonth] = useState(() => d.today.slice(0, 7));
   const [selected, setSelected] = useState<DateStr>(d.today);
   const [dir, setDir] = useState(0);
+  const [personView] = usePersonView();
+  const byPerson = personView && d.members.length > 1;
 
   useEffect(() => {
     loadHistory();
@@ -84,7 +88,7 @@ export function AgendaScreen() {
 
   return (
     <div className="screen">
-      <LargeHeader eyebrow="Wat wanneer gedaan is" title="Agenda" />
+      <LargeHeader eyebrow="Wat wanneer gedaan is" title="Agenda" actions={d.members.length > 1 ? <PersonToggle /> : undefined} />
 
       <div className="card cal">
         <div className="cal-head">
@@ -128,7 +132,10 @@ export function AgendaScreen() {
                   <span className="n">{parts(day).d}</span>
                   <span className="cal-dots">
                     {doneDots.map((c) => (
-                      <i key={c.id} style={{ background: c.memberId ? d.membersById.get(c.memberId)?.color : 'var(--text-3)' }} />
+                      <i
+                        key={c.id}
+                        style={{ background: byPerson ? (c.memberId ? d.membersById.get(c.memberId)?.color : 'var(--text-3)') : 'var(--accent)' }}
+                      />
                     ))}
                     {!past && Array.from({ length: Math.max(0, plannedN - doneDots.length) }, (_, i) => <i key={`p${i}`} className="planned" />)}
                     {past && (di?.missed.length ?? 0) > 0 && <i className="missed" />}
@@ -139,12 +146,19 @@ export function AgendaScreen() {
           </motion.div>
         </AnimatePresence>
         <div className="cal-legend">
-          {d.members.map((mem) => (
-            <span key={mem.id}>
-              <i style={{ background: mem.color }} />
-              {mem.name}
+          {byPerson ? (
+            d.members.map((mem) => (
+              <span key={mem.id}>
+                <i style={{ background: mem.color }} />
+                {mem.name}
+              </span>
+            ))
+          ) : (
+            <span>
+              <i style={{ background: 'var(--accent)' }} />
+              Gedaan
             </span>
-          ))}
+          )}
           <span>
             <i style={{ boxShadow: 'inset 0 0 0 1.5px var(--text-3)' }} />
             Gepland
@@ -160,7 +174,7 @@ export function AgendaScreen() {
         <span>
           <b>{monthDone.length}</b> gedaan in {monthTitle(y, m - 1).split(' ')[0]}
         </span>
-        {d.members.length > 1 &&
+        {byPerson &&
           perMember.map(({ mem, n }) => (
             <span key={mem.id}>
               <i style={{ background: mem.color }} />
@@ -192,12 +206,10 @@ export function AgendaScreen() {
                   <IconTile name={t?.icon ?? 'sparkles'} color={v?.color ?? '#7A8794'} size={36} />
                   <div className="grow">
                     <div className="t">{t?.title ?? 'Verwijderde klus'}</div>
-                    <div className="s">
-                      {who?.name ?? 'Iemand'} · {v?.areaLabel ?? ''}
-                    </div>
+                    <div className="s">{byPerson ? `${who?.name ?? 'Iemand'} · ${v?.areaLabel ?? ''}` : v?.areaLabel ?? ''}</div>
                   </div>
                   <span className="time">{timeOfDay(c.doneAt, d.tz)}</span>
-                  <Avatar member={who} size={26} />
+                  {byPerson && <Avatar member={who} size={26} />}
                 </button>
               );
             })}

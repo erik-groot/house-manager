@@ -29,7 +29,7 @@ Geen enkele app combineert **(1)** beide planningsmodi, **(2)** kamer-, verdiepi
    - Statuskleuren zijn gereserveerd: groen = fris, oker = binnenkort/vandaag, rood = *te laat*. Ze staan nooit zonder tekstlabel.
 4. **Onboarding onder de minuut.** Vier stappen (wie, indeling, klusjes, wie ben jij) met verstandige standaarden. De eerste keer van elke klus wordt over de komende periode gespreid, zodat je niet op dag één twintig dingen moet doen. Dit is een les uit Sweepy ("overweldigend") en de Daily.dew-casestudy (te lange onboarding).
 5. **Vertel wat er gaat gebeuren.** De editor toont live de komende datums ("Komende keren: di 15 dec · di 5 jan · di 26 jan"), en elke planningssoort heeft een uitleg van één zin.
-6. **Licht spel, geen scorebord.** Er zijn reeksen en een eerlijke verdeling (gewogen naar moeite). Punten en beloningen voor kinderen kunnen later als extra laag.
+6. **Samen, geen scorebord.** Gamification is coöperatief: een gezamenlijke weekvoortgang en een samen-reeks (dagen op rij dat iemand in huis iets deed). Hoeveel de een deed ten opzichte van de ander staat nergens in de standaardweergave. Het staat achter de schakelaar *Per persoon* in Agenda en Inzicht, die bij een nieuwe sessie weer uit staat. Punten en beloningen voor kinderen kunnen later als extra laag.
 7. **Native gevoel in een web-app.** Grote titels die bij scrollen een compacte balk tonen, een tabbalk met blur, sheets die je naar beneden kunt vegen, safe areas, SF Pro Rounded voor koppen, en een eigen donker thema (geen automatische inversie).
 
 ## Planningslogica in het kort

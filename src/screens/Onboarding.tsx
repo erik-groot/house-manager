@@ -235,8 +235,8 @@ export function Onboarding() {
                       <Users size={20} />
                     </span>
                     <div>
-                      <b>Eerlijk verdeeld</b>
-                      <span>Wijs toe, wissel om de beurt en zie wie wat deed.</span>
+                      <b>Samen doen</b>
+                      <span>Wijs toe of wissel om de beurt. Afvinken ziet de ander meteen.</span>
                     </div>
                   </div>
                   <div>

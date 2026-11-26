@@ -534,7 +534,7 @@ export function TaskEditorSheet({ target, onClose }: { target: { task: Task | nu
       </div>
 
       <div className="field-label">
-        Moeite <span className="hint">telt mee in de verdeling</span>
+        Moeite <span className="hint">hoe zwaar is deze klus?</span>
       </div>
       <Segmented
         value={String(draft.effort) as '1' | '2' | '3'}

@@ -9,8 +9,9 @@ Samen het huis op orde. Een web-app voor het hele gezin om terugkerende huishoud
 - **Plek**: per kamer, per verdieping of voor het hele huis.
 - **Toewijzen**: iedereen, één of meer personen, of *om de beurt*. Bij afvinken wordt gelogd wie het deed, en je kunt ook afvinken namens iemand anders.
 - **Meldingen** (web push): een dag- of weekoverzicht per persoon, en per klus een eigen herinnering (op de dag zelf of de dag ervoor, met een eigen tijd).
-- **Agenda**: een maandkalender met wat wanneer gedaan is, gekleurd per persoon, plus wat gepland staat en wat gemist is.
-- **Inzicht**: verdeling (gewogen naar moeite), activiteit per dag of maand, reeksen, meest gedane klussen, vaste klussen op tijd.
+- **Samen, niet tegen elkaar**: gamification is coöperatief. Er is een gezamenlijke weekvoortgang ("18 gedaan, nog 6 te gaan") en een samen-reeks. De standaardweergaven gaan over de klussen; wie wat deed staat achter de schakelaar **Per persoon** in Agenda en Inzicht.
+- **Agenda**: een maandkalender met wat wanneer gedaan is, wat gepland staat en wat gemist is.
+- **Inzicht**: activiteit per dag of maand, meest gedane klussen, per kamer, vaste klussen op tijd. Met *Per persoon* zie je ook wie wat deed (gewogen naar moeite), reeksen en specialisten.
 - **Huis-versheid**: per kamer zie je hoe fris het is, geïnspireerd op Tody.
 - **Live sync**: vinkt de een iets af, dan ziet de ander het direct.
 - **Licht en donker**, Nederlands, ontworpen voor de iPhone (safe areas, swipe om af te vinken, haptics, sheets).

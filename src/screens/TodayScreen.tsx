@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BellRing, ChevronDown, Flame, Plus, Share, PartyPopper, Sun } from 'lucide-react';
+import { BellRing, ChevronDown, Flame, HeartHandshake, Plus, Share, PartyPopper, Sun } from 'lucide-react';
 import { useApp } from '../lib/ctx.ts';
 import { greeting, isMine, sortByDue, streak, type TaskView } from '../lib/derive.ts';
 import { LargeHeader, ProgressRing, Segmented, Avatar } from '../components/ui.tsx';
 import { TaskRow, MissedRow } from '../components/TaskRow.tsx';
 import { longDate } from '../../shared/describe.ts';
-import { addDays, diffDays } from '../../shared/dates.ts';
+import { addDays, diffDays, mondayOf } from '../../shared/dates.ts';
+import { plannedBetween } from '../../shared/schedule.ts';
 import { load, save } from '../lib/storage.ts';
 import { isIOS, isStandalone, permission, pushSupported } from '../lib/push.ts';
 import { undoCompletion } from '../lib/store.ts';
@@ -22,7 +23,7 @@ const listAnim = {
 
 export function TodayScreen() {
   const { d, me, state, openTask, complete, editTask, openSettings, setTab } = useApp();
-  const [scope, setScope] = useState<Scope>(() => load<Scope>('thuis.scope', 'me'));
+  const [scope, setScope] = useState<Scope>(() => load<Scope>('thuis.scope', 'all'));
   const [showDone, setShowDone] = useState(false);
   const [dismissed, setDismissed] = useState<string[]>(() => load<string[]>('thuis.dismissedMissed', []));
   const [bannerHidden, setBannerHidden] = useState(() => load<boolean>('thuis.bannerHidden', false));
@@ -55,19 +56,15 @@ export function TodayScreen() {
   const total = openCount + doneToday.length;
   const progress = total === 0 ? 1 : doneToday.length / total;
 
-  const myStreak = streak(state.completions, d.today, effScope === 'me' ? me ?? undefined : undefined);
+  // Samen: de reeks en de week zijn van het hele huishouden, niet per persoon.
+  const together = streak(state.completions, d.today);
 
-  // Verdeling afgelopen 7 dagen (gewogen naar moeite)
-  const split = useMemo(() => {
-    const from = addDays(d.today, -6);
-    const pts = new Map<string, number>();
-    for (const c of state.completions) {
-      if (c.kind !== 'done' || !c.memberId || c.doneDate < from) continue;
-      const effort = d.viewsById.get(c.taskId)?.task.effort ?? 2;
-      pts.set(c.memberId, (pts.get(c.memberId) ?? 0) + effort);
-    }
-    const sum = [...pts.values()].reduce((a, b) => a + b, 0);
-    return { sum, rows: d.members.map((m) => ({ m, v: pts.get(m.id) ?? 0 })) };
+  const week7 = useMemo(() => {
+    const monday = mondayOf(d.today);
+    const sunday = addDays(monday, 6);
+    const done = state.completions.filter((c) => c.kind === 'done' && c.doneDate >= monday && c.doneDate <= d.today).length;
+    const left = d.views.reduce((n, v) => n + plannedBetween(v.task, state.completions, d.today, d.today, sunday).length, 0);
+    return { done, left, progress: done + left === 0 ? 0 : done / (done + left) };
   }, [state.completions, d]);
 
   const needInstall = isIOS() && !isStandalone();
@@ -145,35 +142,28 @@ export function TodayScreen() {
           <div className="hero-text">
             <div className="hero-big">{headline}</div>
             <div className="hero-sub">{sub}</div>
-            {myStreak.current > 1 && (
-              <div className="hero-pills" style={{ marginTop: 8 }}>
-                <span className="pill">
-                  <Flame size={14} strokeWidth={2.4} color="var(--warn)" /> {myStreak.current} dagen op rij
-                </span>
-              </div>
-            )}
           </div>
         </div>
-        {multi && split.sum > 0 && (
-          <button className="hero-split" onClick={() => setTab('insights')} aria-label="Verdeling deze week, naar Inzicht">
+        {week7.done + week7.left > 0 && (
+          <button className="hero-split" onClick={() => setTab('insights')} aria-label="Samen deze week, naar Inzicht">
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <b style={{ fontSize: 13.5 }}>Verdeling deze week</b>
-              <span className="muted tiny">naar moeite ›</span>
+              <b style={{ fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <HeartHandshake size={15} strokeWidth={2.3} color="var(--accent)" /> Samen deze week
+              </b>
+              {together.current > 1 && (
+                <span className="pill" style={{ padding: '2px 8px 2px 6px', fontSize: 12 }}>
+                  <Flame size={13} strokeWidth={2.4} color="var(--warn)" /> {together.current} dagen op rij
+                </span>
+              )}
             </div>
-            <div className="split-bar" role="img" aria-label={split.rows.map((r) => `${r.m.name} ${r.v} punten`).join(', ')}>
-              {split.rows
-                .filter((r) => r.v > 0)
-                .map((r) => (
-                  <span key={r.m.id} style={{ flexGrow: r.v, background: r.m.color }} />
-                ))}
+            <div className="fresh-track" style={{ height: 8, marginTop: 10 }} role="img" aria-label={`${week7.done} gedaan, nog ${week7.left} te gaan deze week`}>
+              <span style={{ width: `${Math.max(3, week7.progress * 100)}%`, background: 'var(--accent)', transition: 'width .6s var(--spring)' }} />
             </div>
             <div className="split-legend">
-              {split.rows.map((r) => (
-                <span key={r.m.id}>
-                  <i style={{ background: r.m.color }} />
-                  {r.m.name} <b>{Math.round((r.v / split.sum) * 100)}%</b>
-                </span>
-              ))}
+              <span>
+                <b>{week7.done}</b> gedaan
+              </span>
+              <span>{week7.left === 0 ? 'Week rond! 🎉' : <>nog <b>{week7.left}</b> te gaan</>}</span>
             </div>
           </button>
         )}

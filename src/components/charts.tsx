@@ -91,9 +91,9 @@ export function StackedColumns({ buckets, members, height = 168, unit = 'klusjes
                 const h = Math.max(1, y0 - y1 - (si > 0 ? 2 : 0));
                 const isTop = si === segs.length - 1;
                 return isTop ? (
-                  <path key={s.m.id} d={topRounded(x, y1, barW, h, 4)} fill={s.m.color} />
+                  <path key={s.m.id} d={topRounded(x, y1, barW, h, 4)} style={{ fill: s.m.color }} />
                 ) : (
-                  <rect key={s.m.id} x={x} y={y1 + (si > 0 ? 0 : 0)} width={barW} height={h} fill={s.m.color} />
+                  <rect key={s.m.id} x={x} y={y1} width={barW} height={h} style={{ fill: s.m.color }} />
                 );
               })}
               {b.tick && (
