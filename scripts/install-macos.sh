@@ -35,15 +35,15 @@ say "Node $("$NODE_BIN" -v) gevonden op $NODE_BIN"
 
 # ── Bouwen ────────────────────────────────────────────────────
 cd "$APP_DIR"
-say "Afhankelijkheden installeren…"
+say "Afhankelijkheden installeren..."
 npm ci --no-audit --no-fund
-say "Frontend bouwen…"
+say "Frontend bouwen..."
 npm run build
 
 mkdir -p "$DATA_DIR" "$(dirname "$PLIST")" "$(dirname "$LOG")"
 
 # ── launchd-dienst ────────────────────────────────────────────
-say "Achtergronddienst instellen ($LABEL)…"
+say "Achtergronddienst instellen ($LABEL)..."
 cat > "$PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -98,7 +98,7 @@ if [[ -z "$TS" ]]; then
   warn "Tailscale-CLI niet gevonden. Zet Thuis zelf open met:
     tailscale serve --bg --https=$HTTPS_PORT http://127.0.0.1:$PORT"
 else
-  say "Tailscale serve instellen op poort $HTTPS_PORT…"
+  say "Tailscale serve instellen op poort ${HTTPS_PORT}..."
   if "$TS" serve --bg --https="$HTTPS_PORT" "http://127.0.0.1:$PORT"; then
     DNS="$("$TS" status --json 2>/dev/null | "$NODE_BIN" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).Self.DNSName.replace(/\.$/,""))}catch{console.log("")}})')"
     URL="https://${DNS:-<jouw-mac>.ts.net}$([[ "$HTTPS_PORT" == "443" ]] || echo ":$HTTPS_PORT")"
