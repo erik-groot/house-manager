@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { addDays, diffDays, localDate } from '../../shared/dates.ts';
-import { computeTaskState, type TaskState } from '../../shared/schedule.ts';
+import { computeTaskState, previousOccurrence, type TaskState } from '../../shared/schedule.ts';
 import type { AppState, Area, Completion, Member, Task } from '../../shared/types.ts';
 
 export interface TaskView {
@@ -156,6 +156,30 @@ export function greeting(now = new Date()): string {
   if (h < 12) return 'Goedemorgen';
   if (h < 18) return 'Goedemiddag';
   return 'Goedenavond';
+}
+
+/** Waar een klus staat tussen de laatste keer en de volgende keer. */
+export interface Cycle {
+  from: string;
+  to: string;
+  /** Dagen sinds de laatste keer. */
+  elapsed: number;
+  /** Dagen van de laatste keer tot de volgende keer. */
+  total: number;
+  /** 0 = net gedaan, 1 = nu aan de beurt. */
+  frac: number;
+}
+
+export function cycleOf(v: TaskView, today: string): Cycle | null {
+  const { task, st } = v;
+  const to = st.dueDate;
+  let from = st.lastDone?.doneDate ?? task.seedLastDone ?? null;
+  // Vaste klus die nog nooit is afgevinkt: tel vanaf de vorige geplande datum.
+  if (!from && task.schedule.kind === 'fixed') from = previousOccurrence(task.schedule, to);
+  if (!from || from >= to) return null;
+  const total = diffDays(from, to);
+  const elapsed = Math.min(total, Math.max(0, diffDays(from, today)));
+  return { from, to, elapsed, total, frac: elapsed / total };
 }
 
 export function sortByDue(a: TaskView, b: TaskView): number {

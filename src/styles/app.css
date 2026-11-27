@@ -120,6 +120,8 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--bg);
+  /* iOS: zonder dit stuitert de hele pagina (incl. vaste balken) mee bij doorscrollen */
+  overscroll-behavior: none;
 }
 body {
   margin: 0;
@@ -188,8 +190,9 @@ svg {
 .compact-bar {
   position: fixed;
   top: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   width: 100%;
   max-width: 560px;
   z-index: 30;
@@ -460,6 +463,25 @@ svg {
   height: 100%;
   border-radius: 99px;
   transition: width 0.6s var(--spring);
+}
+
+.cycle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cycle .fresh-bar {
+  flex: 1;
+  margin-top: 0;
+  height: 5px;
+}
+.cycle-num {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Afvinkknop ────────────────────────────────────────────── */
@@ -864,8 +886,9 @@ input[type='time'].input {
 /* ── Tabbalk ───────────────────────────────────────────────── */
 .tabbar {
   position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   bottom: 0;
   width: 100%;
   max-width: 560px;

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import type { Member } from '../../shared/types.ts';
-import { freshColor } from '../lib/derive.ts';
+import { freshColor, type Cycle } from '../lib/derive.ts';
 
 // ── Avatar ───────────────────────────────────────────────────
 export function Avatar({ member, size = 28, ring }: { member: Member | undefined; size?: number; ring?: boolean }) {
@@ -151,6 +151,20 @@ export function FreshBar({ value, height = 4, overdue }: { value: number; height
   return (
     <div className="fresh-bar" style={{ height }}>
       <span style={{ width: `${Math.max(4, value * 100)}%`, background: freshColor(value, overdue) }} />
+    </div>
+  );
+}
+
+/** Balk die volloopt van de laatste keer (leeg) tot de volgende keer (vol). */
+export function CycleBar({ c }: { c: Cycle }) {
+  return (
+    <div className="cycle" role="img" aria-label={`${c.elapsed} van de ${c.total} dagen sinds de laatste keer verstreken`}>
+      <div className="fresh-bar">
+        <span style={{ width: `${Math.max(4, c.frac * 100)}%`, background: freshColor(1 - c.frac) }} />
+      </div>
+      <span className="cycle-num" aria-hidden>
+        {c.elapsed}/{c.total} d
+      </span>
     </div>
   );
 }

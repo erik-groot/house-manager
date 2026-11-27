@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BellRing, ChevronDown, Flame, HeartHandshake, Plus, Share, PartyPopper, Sun } from 'lucide-react';
 import { useApp } from '../lib/ctx.ts';
-import { greeting, isMine, sortByDue, streak, type TaskView } from '../lib/derive.ts';
+import { cycleOf, greeting, isMine, sortByDue, streak, type TaskView } from '../lib/derive.ts';
 import { LargeHeader, ProgressRing, Segmented, Avatar } from '../components/ui.tsx';
 import { TaskRow, MissedRow } from '../components/TaskRow.tsx';
 import { longDate } from '../../shared/describe.ts';
@@ -15,6 +15,9 @@ import { haptic } from '../lib/haptics.ts';
 
 type Scope = 'me' | 'all';
 
+/** Zoveel aankomende klusjes staan er direct; de rest achter "Alles tonen". */
+const UPCOMING_LIMIT = 6;
+
 const listAnim = {
   initial: { opacity: 0, y: 8, scale: 0.98 },
   animate: { opacity: 1, y: 0, scale: 1 },
@@ -25,6 +28,7 @@ export function TodayScreen() {
   const { d, me, state, openTask, complete, editTask, openSettings, setTab } = useApp();
   const [scope, setScope] = useState<Scope>(() => load<Scope>('thuis.scope', 'all'));
   const [showDone, setShowDone] = useState(false);
+  const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const [dismissed, setDismissed] = useState<string[]>(() => load<string[]>('thuis.dismissedMissed', []));
   const [bannerHidden, setBannerHidden] = useState(() => load<boolean>('thuis.bannerHidden', false));
   const meMember = me ? d.membersById.get(me) : undefined;
@@ -39,13 +43,13 @@ export function TodayScreen() {
 
   const inScope = (v: TaskView) => effScope === 'all' || isMine(v, me);
 
-  const { overdue, todayList, tomorrow, week, missed } = useMemo(() => {
+  const { overdue, todayList, tomorrow, upcoming, missed } = useMemo(() => {
     const vs = d.views.filter(inScope).sort(sortByDue);
     return {
       overdue: vs.filter((v) => v.st.daysUntil < 0),
       todayList: vs.filter((v) => v.st.daysUntil === 0),
       tomorrow: vs.filter((v) => v.st.daysUntil === 1),
-      week: vs.filter((v) => v.st.daysUntil >= 2 && v.st.daysUntil <= 6),
+      upcoming: vs.filter((v) => v.st.daysUntil >= 1),
       missed: vs.filter((v) => v.st.missed && diffDays(v.st.missed, d.today) <= 3 && !dismissed.includes(`${v.task.id}:${v.st.missed}`)),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -90,19 +94,26 @@ export function TodayScreen() {
             ? `${doneToday.length} al gedaan`
             : 'Je kunt het!';
 
-  const section = (title: string, items: TaskView[], tone?: 'bad') =>
+  const section = (title: string, items: TaskView[], tone?: 'bad', withCycle = false, total = items.length) =>
     items.length > 0 && (
       <section className="section">
         <div className="section-head">
           <h2 className={`section-title ${tone ?? ''}`}>
-            {title} <span className="count">{items.length}</span>
+            {title} <span className="count">{total}</span>
           </h2>
         </div>
         <div className="stack">
           <AnimatePresence initial={false}>
             {items.map((v) => (
               <motion.div key={v.task.id} layout {...listAnim} transition={{ type: 'spring', stiffness: 420, damping: 36 }}>
-                <TaskRow v={v} d={d} me={me} onOpen={() => openTask(v.task.id)} onComplete={() => complete(v)} />
+                <TaskRow
+                  v={v}
+                  d={d}
+                  me={me}
+                  onOpen={() => openTask(v.task.id)}
+                  onComplete={() => complete(v)}
+                  cycle={withCycle ? cycleOf(v, d.today) : undefined}
+                />
               </motion.div>
             ))}
           </AnimatePresence>
@@ -253,8 +264,15 @@ export function TodayScreen() {
         </div>
       )}
 
-      {section('Morgen', tomorrow)}
-      {section('Later deze week', week)}
+      {section('Binnenkort', showAllUpcoming ? upcoming : upcoming.slice(0, UPCOMING_LIMIT), undefined, true, upcoming.length)}
+      {upcoming.length > UPCOMING_LIMIT && (
+        <button className="more-toggle" onClick={() => setShowAllUpcoming((s) => !s)} aria-expanded={showAllUpcoming}>
+          {showAllUpcoming ? 'Minder tonen' : `Alles tonen (${upcoming.length})`}
+          <motion.span animate={{ rotate: showAllUpcoming ? 180 : 0 }} style={{ display: 'grid' }}>
+            <ChevronDown size={16} />
+          </motion.span>
+        </button>
+      )}
 
       {doneToday.length > 0 && (
         <section className="section">

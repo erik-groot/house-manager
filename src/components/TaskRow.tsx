@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'motion/react';
 import { CalendarClock, Check, Repeat2, Users } from 'lucide-react';
 import { IconTile } from './Icon.tsx';
-import { Avatar, AvatarStack, CheckButton, FreshBar } from './ui.tsx';
-import type { Derived, TaskView } from '../lib/derive.ts';
+import { Avatar, AvatarStack, CheckButton, CycleBar, FreshBar } from './ui.tsx';
+import type { Cycle, Derived, TaskView } from '../lib/derive.ts';
 import { dueLabel, shortDate } from '../../shared/describe.ts';
 import type { Completion } from '../../shared/types.ts';
 import { approxIntervalDays } from '../../shared/schedule.ts';
@@ -28,6 +28,7 @@ export function TaskRow({
   completion,
   onUndo,
   showFresh = true,
+  cycle,
 }: {
   v: TaskView;
   d: Derived;
@@ -37,6 +38,8 @@ export function TaskRow({
   completion?: Completion;
   onUndo?: () => void;
   showFresh?: boolean;
+  /** Toon een volloopbalk (laatste keer → volgende keer) in plaats van de versheidsbalk. */
+  cycle?: Cycle | null;
 }) {
   const x = useMotionValue(0);
   const bgOpacity = useTransform(x, [0, 40, 100], [0, 0.6, 1]);
@@ -115,9 +118,11 @@ export function TaskRow({
               </>
             )}
           </div>
-          {showFresh && !completion && v.task.schedule.kind === 'flexible' && !v.st.neverDone && approxIntervalDays(v.task.schedule) > 2 && (
+          {cycle !== undefined ? (
+            cycle && !completion && <CycleBar c={cycle} />
+          ) : showFresh && !completion && v.task.schedule.kind === 'flexible' && !v.st.neverDone && approxIntervalDays(v.task.schedule) > 2 ? (
             <FreshBar value={v.st.freshness} height={3} overdue={v.st.daysUntil < 0} />
-          )}
+          ) : null}
         </div>
         {onComplete || completion ? (
           <CheckButton
