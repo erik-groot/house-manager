@@ -19,6 +19,7 @@ import { removeSubscription, saveSubscription, sendToMember, subscriptionCount, 
 import { startScheduler } from './scheduler.ts';
 import { addDays, localDate } from '../shared/dates.ts';
 import { dueDateForCompletion } from '../shared/schedule.ts';
+import { upcomingTasks } from '../shared/upcoming.ts';
 import type { AppState, Area, Completion, Member, Task } from '../shared/types.ts';
 
 process.env.TZ ??= 'Europe/Amsterdam';
@@ -386,6 +387,21 @@ app.get('/api/push/status', async (req: Req<unknown, unknown, { memberId: string
 }));
 
 app.get('/api/health', async () => ({ ok: true, version }));
+
+// Alleen-lezen overzicht voor externe schermen (Frame Family Planner).
+app.get('/api/upcoming', async (req: Req<unknown, unknown, { days?: string }>) => {
+  const days = Math.min(60, Math.max(0, Number(req.query.days ?? 7) || 0));
+  const t = today();
+  return {
+    today: t,
+    household: getHousehold()?.name ?? null,
+    tasks: upcomingTasks(
+      { tasks: listTasks(), completions: allCompletions(), areas: listAreas(), members: listMembers() },
+      t,
+      days,
+    ),
+  };
+});
 
 // ── Frontend (productie) ─────────────────────────────────────
 if (existsSync(DIST)) {
