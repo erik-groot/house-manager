@@ -78,7 +78,7 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
   { title: 'Magnetron schoonmaken', icon: 'microwave', where: 'keuken', schedule: flex(2, 'week'), effort: 1 },
   { title: 'Oven schoonmaken', icon: 'cooking-pot', where: 'keuken', schedule: flex(3, 'month'), effort: 3 },
   { title: 'Afzuigkapfilter reinigen', icon: 'fan', where: 'keuken', schedule: flex(3, 'month'), effort: 2 },
-  { title: 'Vaatwasser reinigen', icon: 'droplet', where: 'keuken', schedule: flex(1, 'month'), effort: 1 },
+  { title: 'Vaatwasser reinigen', icon: 'dishwasher', where: 'keuken', schedule: flex(1, 'month'), effort: 1 },
   // Toilet
   { title: 'Wc schoonmaken', icon: 'toilet', where: 'toilet', schedule: flex(1, 'week'), effort: 2, suggested: true },
   { title: 'Handdoekje verschonen', icon: 'shirt', where: 'toilet', schedule: flex(3, 'day'), effort: 1 },
@@ -116,7 +116,7 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
 /** Iconen die je bij een klus of kamer kunt kiezen (lucide-namen). */
 export const ICON_CHOICES = [
   'sparkles', 'spray-can', 'brush', 'brush-cleaning', 'wind', 'droplets', 'droplet', 'bubbles',
-  'toilet', 'bath', 'shower-head', 'soap-dispenser-droplet', 'washing-machine', 'shirt',
+  'toilet', 'bath', 'shower-head', 'soap-dispenser-droplet', 'washing-machine', 'dishwasher', 'shirt',
   'cooking-pot', 'refrigerator', 'microwave', 'flame', 'utensils', 'fan',
   'sofa', 'bed-double', 'bed', 'bed-single', 'lamp', 'blinds', 'app-window', 'door-open', 'door-closed',
   'trash-2', 'trash-leaf', 'recycle', 'package', 'package-open', 'mail',

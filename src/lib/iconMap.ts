@@ -62,6 +62,7 @@ import {
   Heart,
   type LucideIcon,
 } from 'lucide-react';
+import { Dishwasher } from './customIcons.ts';
 
 export const ICONS: Record<string, LucideIcon> = {
   'sparkles': Sparkles,
@@ -77,6 +78,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'shower-head': ShowerHead,
   'soap-dispenser-droplet': SoapDispenserDroplet,
   'washing-machine': WashingMachine,
+  'dishwasher': Dishwasher,
   'shirt': Shirt,
   'cooking-pot': CookingPot,
   'refrigerator': Refrigerator,
